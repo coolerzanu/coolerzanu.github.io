@@ -133,6 +133,8 @@ footer .links { display: flex; flex-wrap: wrap; gap: 0.15rem 0.55rem; }
 .post-fig img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
 .post-fig a { display: block; }
 .post-fig.small { max-width: 260px; }
+.post-video { max-width: 360px; }
+.post-video video { display: block; width: 100%; height: auto; border: 1px solid var(--rule); background: var(--ink); }
 .post-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
 @media (max-width: 480px) { .post-grid { grid-template-columns: repeat(2, 1fr); } }
 
@@ -514,7 +516,8 @@ const POSTS = [
     // Each body item is a paragraph (a string), a subheading { h: "..." },
     // a picture { img: "notes/esc/name.webp", alt: "...", caption: "...", small: true },
     // a row of pictures { grid: [{ img, alt }, ...], caption: "..." },
-    // or a highlighted line { hl: "..." }.
+    // a highlighted line { hl: "..." },
+    // or a video { video: "notes/esc/name.mp4", poster: "notes/esc/name.webp", caption: "..." }.
     body: [
       "This is my journey building an electronic speed controller (ESC) from scratch for our club drone, with Rain and Sunzim on the ESC team. It's a running log, so it will keep growing as the board does.",
       { img: "notes/esc/team.webp", alt: "The drone subteam posing in a lecture hall, with Prakshab circled in red", caption: "The drone subteam at our first meeting, September 2026. I'm the one circled." },
@@ -550,7 +553,8 @@ const POSTS = [
       { img: "notes/esc/pcb-placement.webp", alt: "KiCad 3D view of the ESC board with six MOSFETs, the DRV8300, resistors, capacitors and test points", caption: "Early placement in KiCad's 3D viewer: the six MOSFETs (Q1–Q6) along the top, the DRV8300 (U1) with its gate resistors and bootstrap caps, and the STM32 on the right next to the SWD test pads." },
 
       { h: "First spin" },
-      "The motors finally arrived in mid-November. While the custom board was still in progress, we got them spinning for the first time on a prototype Arduino-driven ESC setup.",
+      "The motors finally arrived in mid-November. While the custom board was still in progress, we built a test rig for ESCs and got them spinning for the first time on a prototype Arduino-driven setup.",
+      { video: "notes/esc/test-rig.mp4", poster: "notes/esc/test-rig-poster.webp", caption: "A Velox motor spinning on the ESC test rig we built: bench power supply, Arduino, and an oscilloscope to watch the signals." },
       { img: "notes/esc/parts.webp", alt: "A plastic bin full of DigiKey parts bags and a LiPo battery", caption: "Parts coming in." },
       { img: "notes/esc/bench.webp", alt: "Team members around a lab bench with a drone frame and props on a rail", caption: "A bench session in the MechE lab." },
 
@@ -645,6 +649,15 @@ function route() {
       if (typeof b === "string") body.appendChild(el("p", null, b));
       else if (b.h) body.appendChild(el("h2", null, b.h));
       else if (b.hl) { const para = el("p"); para.appendChild(el("strong", "hl", b.hl)); body.appendChild(para); }
+      else if (b.video) {
+        const f = el("figure", "post-fig post-video"), v = el("video");
+        v.src = b.video; if (b.poster) v.poster = b.poster;
+        v.controls = true; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = "metadata";
+        v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+        f.appendChild(v);
+        if (b.caption) f.appendChild(el("figcaption", "caption", b.caption));
+        body.appendChild(f);
+      }
       else if (b.img || b.grid) {
         const f = el("figure", "post-fig" + (b.small ? " small" : "") + (b.grid ? " grid" : ""));
         const wrap = b.grid ? el("div", "post-grid") : f;
