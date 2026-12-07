@@ -102,6 +102,13 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 0; width: 100%; }
 .projects li { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
 .projects strong { font-weight: 700; }
 .writing { gap: 0.4rem; }
+.hl { font-weight: 700; color: var(--ink); background: linear-gradient(transparent 45%, #FFD84D 45%, #FFD84D 92%, transparent 92%); padding: 0 0.15em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.projects .hover-link { align-self: flex-start; opacity: 0; transform: translateY(-3px); transition: opacity 0.2s, transform 0.2s; }
+.projects .has-hover:hover .hover-link, .projects .has-hover:focus-within .hover-link { opacity: 1; transform: none; }
+@media (hover: none) { .projects .hover-link { opacity: 1; transform: none; } }   /* touch: no hover, so always show it */
+.awards { gap: 0.9rem; }
+.awards li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; min-width: 0; }
+.awards .label { flex: none; }
 .writing a { font-style: italic; }
 
 .contact { display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; }
@@ -121,6 +128,13 @@ footer .links { display: flex; flex-wrap: wrap; gap: 0.15rem 0.55rem; }
 .post h1 { font-size: clamp(1.6rem, 6vw, 2.2rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
 .post .body { display: flex; flex-direction: column; gap: 1.1rem; }
 .post code { font: 700 1em var(--type); }
+.post .body h2 { font-size: var(--step-1); font-weight: 700; line-height: 1.3; margin-top: 0.75rem; }
+.post-fig { margin: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.post-fig img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+.post-fig a { display: block; }
+.post-fig.small { max-width: 260px; }
+.post-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+@media (max-width: 480px) { .post-grid { grid-template-columns: repeat(2, 1fr); } }
 
 /* Mouse-sensitivity slider under the dock (hidden on touch-only screens, where there is no mouse) */
 .tune {
@@ -225,6 +239,9 @@ footer .links { display: flex; flex-wrap: wrap; gap: 0.15rem 0.55rem; }
   padding: clamp(1.5rem, 5vw, 3rem) max(16px, env(safe-area-inset-right, 0px)) 3rem max(16px, env(safe-area-inset-left, 0px));
 }
 .gallery-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.gallery-titles { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.gallery-titles .label { margin: 0; }
+.gallery-close { flex: none; white-space: nowrap; }
 .gallery-head h2 { margin: 0; font-size: var(--step-2); line-height: 1.1; letter-spacing: -0.03em; }
 .gallery-close {
   font: 700 var(--step-0)/1.4 var(--type); color: var(--ink); background: transparent;
@@ -368,8 +385,27 @@ body.locked { overflow: hidden; }
     <hr>
 
     <section class="section" id="projects">
-      <h2>What I'm Working on:</h2>
+      <h2>What I'm Currently Working On:</h2>
       <ul class="list projects" id="project-list"></ul>
+    </section>
+
+    <hr>
+
+    <section class="section" id="awards">
+      <h2>Awards</h2>
+      <ul class="list awards">
+        <li><span>2nd place for Most Polished Project at the Fallout Hardware Hackathon in Shenzhen, China (qualified and flown out to attend)</span><span class="label">2026</span></li>
+        <li><span>1st place HS Hack Award at NYUHacks</span><span class="label">2025</span></li>
+        <li><span>Bronze medalist at the Hudson County STEM Showcase (Embedded Systems)</span><span class="label">2025</span></li>
+        <li><span>2nd place at Princeton University's Ignite STEM Hackathon</span><span class="label">2024</span></li>
+      </ul>
+    </section>
+
+    <hr>
+
+    <section class="section" id="skills">
+      <h2>Skills</h2>
+      <p>Python, OpenCV, robotics design, UAV design, KiCad, Onshape, digital logic design, 3D printing, Git/GitHub, hand soldering, embedded systems</p>
     </section>
 
     <hr>
@@ -400,11 +436,6 @@ body.locked { overflow: hidden; }
   <footer>
     <hr>
     <div class="links">
-      <a href="#about">About</a><span class="dot">·</span>
-      <a href="#philosophy">Philosophy</a><span class="dot">·</span>
-      <a href="#projects">Projects</a><span class="dot">·</span>
-      <a href="#writing">Writing</a><span class="dot">·</span>
-      <a href="#contact">Contact</a><span class="dot">·</span>
       <a href="/fun/">Prak.fun</a><span class="dot">·</span>
       <span>© 2026 Prakshab Adhikari</span>
     </div>
@@ -431,7 +462,10 @@ body.locked { overflow: hidden; }
 <div class="gallery" id="gallery" role="dialog" aria-modal="true" aria-labelledby="gallery-title" hidden>
   <div class="gallery-inner">
     <div class="gallery-head">
-      <h2 id="gallery-title">Gallery</h2>
+      <div class="gallery-titles">
+        <h2 id="gallery-title">Gallery - Past Projects</h2>
+        <p class="label">(at least the ones I've documented)</p>
+      </div>
       <button type="button" class="gallery-close" id="gallery-close" aria-label="Close the gallery">[ x ]</button>
     </div>
     <p class="label">roll 01 &middot; builds, boards and things that flew (or didn't) &middot; click a picture to see it on GitHub</p>
@@ -448,7 +482,9 @@ const PROJECTS = [
     title: "Custom drone ESC & flight controller",
     label: "CU Robotics · Drone subteam · EE lead",
     text: "I lead a seven-person electrical team building a drone from scratch, with our own electronic speed controller and flight controller in place of off-the-shelf boards.",
-    link: ""
+    highlight: "Neros is flying us out to their headquarters in LA this January.",   // shown bold with a marker highlight
+    link: "",
+    hoverLink: { href: "#post-esc-notes", text: "Read the build notes →" }   // appears on hover
   },
   {
     title: "Analog / mixed-signal IC design",
@@ -474,19 +510,54 @@ const POSTS = [
   {
     slug: "esc-notes",
     title: "Notes on building an ESC from scratch",
-    meta: "Draft · date to add",
+    meta: "Fall 2026 · in progress",
+    // Each body item is a paragraph (a string), a subheading { h: "..." },
+    // a picture { img: "notes/esc/name.webp", alt: "...", caption: "...", small: true },
+    // a row of pictures { grid: [{ img, alt }, ...], caption: "..." },
+    // or a highlighted line { hl: "..." }.
     body: [
-      "This is my journey building a 4in1 ESC",
-      "Before I get into the actual build"
-    ]
-  },
-  {
-    slug: "analog-ic-notes",
-    title: "What I'm learning about analog IC design",
-    meta: "Draft · date to add",
-    body: [
-      "This is a placeholder post. Replace it with your own writing.",
-      "A good first version could be a running log: what you simulated this week, what broke, and what you would do differently."
+      "This is my journey building an electronic speed controller (ESC) from scratch for our club drone, with Rain and Sunzim on the ESC team. It's a running log, so it will keep growing as the board does.",
+      { img: "notes/esc/team.webp", alt: "The drone subteam posing in a lecture hall, with Prakshab circled in red", caption: "The drone subteam at our first meeting, September 2026. I'm the one circled." },
+
+      { h: "Why build an ESC at all" },
+      "In September our drone subteam at CU Robotics set out to build a drone from scratch. The point isn't to end up with the best drone, it's to learn every part of one. So we split the build into the parts worth making ourselves (frame, props, flight controller, radio, and the ESC) and buy the rest: motors, batteries, camera.",
+      { img: "notes/esc/whiteboard.webp", alt: "Chalkboard listing drone parts, split into mechanical, electrical and parts to buy", caption: "First meeting: what we'd build (frame and props for MechE, ESC and flight controller for EE) and what we'd buy." },
+      { img: "notes/esc/how-to-fly.webp", alt: "A fighter pilot in the cockpit reading a book titled How to Fly", caption: "The team philosophy.", small: true },
+      "The ESC sits between the battery and the motors. A brushless motor has three phases, and the ESC switches battery current through them in sequence, fast enough to keep the rotor turning at whatever speed the flight controller asks for. Ours has to drive Velox V2207 V3 1750KV motors on a 6S LiPo, spinning 5-inch props.",
+      { img: "notes/esc/layout-render.webp", alt: "Labeled render of the full quadcopter: carbon tube arms, printed hub, battery on top, camera pod, radio antenna, and the custom ESC on the hub", caption: "The planned layout. The custom ESC sits on the printed hub, under the flight controller and battery." },
+
+      { h: "Theory first" },
+      "Before drawing anything, I spent the first few weeks on theory. An H-bridge reverses a DC motor by flipping which pair of switches is on. A brushless motor takes that idea to three phases: each phase gets a half-bridge, one high-side and one low-side N-channel MOSFET, so six in total.",
+      "Driving it is six-step commutation. At any moment one phase is pulled high, one is pulled low, and the third floats, and the ESC steps through six of those states per electrical revolution, each one 60° apart. The floating phase turns out to be the useful one (more on that below).",
+      "The thing that can kill the board is shoot-through. If the high-side and low-side FETs on the same leg are ever on together, the battery is shorted straight through them. So the driver waits a short dead time between switching one off and the other on. It's a tradeoff: less dead time means a faster response, but a higher chance of the two overlapping.",
+      { grid: [
+        { img: "notes/esc/notebook-hbridge.webp", alt: "Notebook page on H-bridge theory and switch states" },
+        { img: "notes/esc/notebook-deadtime.webp", alt: "Notebook page on N-channel MOSFET half-bridges and dead time" },
+        { img: "notes/esc/notebook-inverter.webp", alt: "Notebook page on the three-phase inverter and six-step switching table" }
+      ], caption: "Notebook pages: H-bridge switch states, half-bridges and dead time, and the three-phase inverter with its six-step table. Click any page to open it full size." },
+      "The team also signed up for Altium's student program and worked through its PCB design courses to get everyone up to speed on board design.",
+
+      { h: "Picking the chips (twice)" },
+      "The first plan was an EFM8BB21F16G (\"BB2\") microcontroller with an FD6288Q MOSFET driver, the MCU found in a lot of BLHeli_S ESCs. The idea was to buy both, prototype the circuit on the bench, and only then commit to a custom PCB.",
+      { img: "notes/esc/notebook-bb2.webp", alt: "Notebook page with a hand-drawn schematic of the BB2 chip and its pin connections", caption: "Working out the BB2 pinout by hand, before we changed course." },
+      "In mid-October we compared it against an AM32-style design (AM32 is open-source ESC firmware for ARM chips). The BB2 was the simpler path and works with existing firmware. The ARM route needs more supporting hardware for about the same price, but it takes commands from the flight controller faster, and it's the better fit if you're designing your own hardware and firmware. Since that's the whole point of this project, we switched to an STM32G071GBU6 MCU with a DRV8300 three-phase gate driver, and moved the design from Altium to KiCad.",
+
+      { h: "The schematic" },
+      "V1 went up in KiCad on October 23 with three sheets: the STM32, the gate driver, and the three-phase bridge. Six AON7140 N-channel MOSFETs make up the bridge, two per phase. The DRV8300 drives their gates through 15 Ω resistors, and bootstrap capacitors let it switch the high-side FETs, whose sources ride up with the motor phase. The STM32 takes the throttle command from the flight controller (DShot), reports telemetry back, watches battery voltage and current, and breaks out SWD pads for programming.",
+      "V2, a week later, added a back-EMF sheet. A spinning motor is also a generator, so the floating phase carries a voltage that shows where the rotor is. Resistor dividers scale each phase down to something the STM32 can read, and comparing them against a virtual neutral tells it when to commutate next. That's how a sensorless ESC tracks the rotor without any hall sensors.",
+      { img: "notes/esc/backemf-notes.webp", alt: "Handwritten notes on sensorless rotor position detection using back-EMF, with a bridge and motor diagram", caption: "Notes on reading rotor position from the undriven phase." },
+      "With the switching logic laid out, the next piece was power conversion: stepping the LiPo down to clean rails for the STM32 and the gate driver. For that I picked the TPS62932 buck converter.",
+      { img: "notes/esc/pcb-placement.webp", alt: "KiCad 3D view of the ESC board with six MOSFETs, the DRV8300, resistors, capacitors and test points", caption: "Early placement in KiCad's 3D viewer: the six MOSFETs (Q1–Q6) along the top, the DRV8300 (U1) with its gate resistors and bootstrap caps, and the STM32 on the right next to the SWD test pads." },
+
+      { h: "First spin" },
+      "The motors finally arrived in mid-November. While the custom board was still in progress, we got them spinning for the first time on a prototype Arduino-driven ESC setup.",
+      { img: "notes/esc/parts.webp", alt: "A plastic bin full of DigiKey parts bags and a LiPo battery", caption: "Parts coming in." },
+      { img: "notes/esc/bench.webp", alt: "Team members around a lab bench with a drone frame and props on a rail", caption: "A bench session in the MechE lab." },
+
+      { h: "What's next" },
+      "Finish the power stage, do a full schematic review, then bench bring-up of the custom board. It's the big unlock for the rest of the team right now: the mechanical side has printed props waiting on a working ESC for thrust tests, and the frame is ready for the electronics to go in.",
+      { img: "notes/esc/frame-render.webp", alt: "CAD render of the frame's electronics stack between two plates on carbon fiber arms, with a radio antenna", caption: "The electronics stack on the frame, from the MechE side." },
+      { hl: "And in January, Neros is flying us out to their headquarters in LA." }
     ]
   }
 ];
@@ -509,12 +580,19 @@ function el(tag, cls, text) {
     li.appendChild(el("strong", null, p.title));
     li.appendChild(el("span", "label", p.label));
     const d = el("span", null, p.text + " ");
+    if (p.highlight) { d.appendChild(el("strong", "hl", p.highlight)); d.appendChild(document.createTextNode(" ")); }
     if (p.link) {
       const a = el("a", null, "Read more");
       a.href = p.link;
       d.appendChild(a);
     }
     li.appendChild(d);
+    if (p.hoverLink) {
+      li.classList.add("has-hover");
+      const a = el("a", "hover-link", p.hoverLink.text);
+      a.href = p.hoverLink.href;
+      li.appendChild(a);
+    }
     ul.appendChild(li);
   });
 })();
@@ -563,7 +641,25 @@ function route() {
     $("post-meta").textContent = post.meta;
     const body = $("post-body");
     body.textContent = "";
-    post.body.forEach((t) => body.appendChild(el("p", null, t)));
+    post.body.forEach((b) => {
+      if (typeof b === "string") body.appendChild(el("p", null, b));
+      else if (b.h) body.appendChild(el("h2", null, b.h));
+      else if (b.hl) { const para = el("p"); para.appendChild(el("strong", "hl", b.hl)); body.appendChild(para); }
+      else if (b.img || b.grid) {
+        const f = el("figure", "post-fig" + (b.small ? " small" : "") + (b.grid ? " grid" : ""));
+        const wrap = b.grid ? el("div", "post-grid") : f;
+        (b.grid || [b]).forEach((it) => {
+          const a = el("a"), img = el("img");   // click opens the full-size picture
+          a.href = it.img; a.target = "_blank"; a.rel = "noopener";
+          img.src = it.img; img.alt = it.alt || ""; img.loading = "lazy"; img.decoding = "async";
+          a.appendChild(img);
+          wrap.appendChild(a);
+        });
+        if (b.grid) f.appendChild(wrap);
+        if (b.caption) f.appendChild(el("figcaption", "caption", b.caption));
+        body.appendChild(f);
+      }
+    });
     window.scrollTo(0, 0);
   } else if (id && id !== "home") {
     const target = $(id);
